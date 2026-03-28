@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz App</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #333;
+}
+
+.container {
+  width: 90%;
+  max-width: 700px;
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  text-align: center;
+  transition: 0.5s;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+input {
+  padding: 12px;
+  width: 80%;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin: 15px 0;
+  font-size: 16px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 10px;
+  background: #4facfe;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #007bff;
+}
+
+#quizBox {
+  display: none;
+}
+
+.question {
+  font-size: 22px;
+  margin: 20px 0;
+  padding: 20px;
+  background: #f0f8ff;
+  border-radius: 15px;
+}
+
+.answers button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  background: #e3f2fd;
+  color: #333;
+}
+
+.answers button:hover {
+  background: #bbdefb;
+}
+
+#timer {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #ff5252;
+}
+
+#result {
+  display: none;
+}
+
+.fade {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="container fade" id="startScreen">
+  <h1>🎯 Quiz App</h1>
+  <p>Enter your name to start</p>
+  <input type="text" id="username" placeholder="Your Name">
+  <br>
+  <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div class="container fade" id="quizBox">
+  <div id="timer">Time: 120s</div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+</div>
+
+<div class="container fade" id="result">
+  <h1>🎉 Quiz Finished!</h1>
+  <p id="finalText"></p>
+  <button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+const questions = [
+  {q:"In rain shadow phenomen happen one side is cool and humid and another is?", a:["Dry and warm","Dry and humid","Warm and cool","Cool and humid"], c:0},
+  {q:"From this choises what is step", a:["Evaporation","Run off","Condensation","Preceptation"], c:1},
+  {q:"Wich device is used to measure atmosphric pressure?", a:["Weather ballons","Anemoneter","Radar","Barometer"], c:3},
+  {q:"What is the last operation metrolgists do?", a:["Analysis data","Use coputer","Putting all together","Collecting data"], c:2},
+  {q:"When you put cold air in th lower bottle and warm air in the higher bottle, What happen to the air?", a:["Colors will mix","Colors will not mix","High Text Machine","Hot water will move up"], c:1},
+  {q:"Wich device is used to measure wind speed?", a:["Barometer","Anemoneter","Radar","Thermometer"], c:2},
+  {q:"If atosphric pressure at the top of mountain is 12 ,How much will be in bottom?", a:["21","3","17","9"], c:0},
+  {q:"The amount of water vapor in air what is this calling?", a:["Atmosphere","Tempreture","Atmosphic pressure","Humdity"], c:3},
+  {q:"What is last step occur in water cycle?", a:["Collection","Run off","Evaporation","Condensation"], c:1},
+  {q:"What is the type of sun ray that occur in the 2 poles?", a:["Inclided","Perpindeclur","Slanted","Very slanted"], c:3},
+  {q:"When water runs through a river then into sea ,this step called?", a:["Collection","Preceptation","Evaporation","Run off"], c:3},
+  {q:"The leakage of water into ground due to affect of?", a:["Gravity","Sun","Solar energy","Hot air"], c:0}
+];
+
+let current = 0;
+let score = 0;
+let time = 120;
+let timer;
+
+function startQuiz(){
+  const name = document.getElementById("username").value;
+  if(name === "") return alert("Enter your name!");
+
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("quizBox").style.display = "block";
+
+  showQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  timer = setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time + "s";
+
+    if(time <= 0){
+      endQuiz();
+    }
+  },1000);
+}
+
+function showQuestion(){
+  let q = questions[current];
+  document.getElementById("question").innerText = q.q;
+
+  let answersHTML = "";
+  q.a.forEach((ans, index)=>{
+    answersHTML += `<button onclick="checkAnswer(${index})">${ans}</button>`;
+  });
+
+  document.getElementById("answers").innerHTML = answersHTML;
+}
+
+function checkAnswer(index){
+  if(index === questions[current].c){
+    score++;
+  }
+
+  current++;
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    endQuiz();
+  }
+}
+
+function endQuiz(){
+  clearInterval(timer);
+  document.getElementById("quizBox").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("finalText").innerText =
+    "You scored " + score + " out of " + questions.length;
+}
+</script>
+
+</body>
+</html>
